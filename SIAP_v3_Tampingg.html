@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#050d1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SIAP Tamping"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="SIAP v3.0 — Sistem Absensi Tamping Premium"/>
+<title>SIAP v3.0 — Sistem Absensi Tamping</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<style>
+/* ============================================================
+   SIAP v3.0 — Design System
+   ============================================================ */
+:root {
+  /* Core Palette — Deep Navy Cyber */
+  --bg0: #020810;
+  --bg1: #050d1a;
+  --bg2: #091526;
+  --bg3: #0d1f35;
+  --bg4: #132a46;
+  --border: rgba(14,165,233,0.12);
+  --border2: rgba(14,165,233,0.25);
+  --border3: rgba(14,165,233,0.45);
+
+  /* Neon Accents */
+  --cyan: #0ea5e9;
+  --cyan-dim: #0284c7;
+  --cyan-glow: rgba(14,165,233,0.35);
+  --cyan-soft: rgba(14,165,233,0.08);
+  --gold: #f59e0b;
+  --gold-dim: #d97706;
+  --gold-glow: rgba(245,158,11,0.3);
+  --gold-soft: rgba(245,158,11,0.08);
+  --green: #10b981;
+  --green-dim: #059669;
+  --green-glow: rgba(16,185,129,0.25);
+  --green-soft: rgba(16,185,129,0.08);
+  --red: #ef4444;
+  --red-dim: #dc2626;
+  --red-soft: rgba(239,68,68,0.08);
+  --purple: #a855f7;
+  --purple-soft: rgba(168,85,247,0.08);
+
+  /* Text */
+  --tx1: #e8f4fc;
+  --tx2: #94b8d1;
+  --tx3: #506880;
+  --tx4: #2d4a60;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+
+  /* Glass */
+  --glass: rgba(9,21,38,0.75);
+  --glass2: rgba(13,31,53,0.85);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg0);
+  color: var(--tx1);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient background */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 90% 60% at 15% -5%, rgba(14,165,233,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 95%, rgba(12,74,110,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(168,85,247,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Grid overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(14,165,233,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14,165,233,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+#app {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(5,13,26,0.92);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 54px;
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+.tb-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px; font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--cyan), #38bdf8, var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.tb-brand sup {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 9px; font-weight: 600;
+  -webkit-text-fill-color: var(--gold);
+  color: var(--gold);
+  letter-spacing: 1px;
+  vertical-align: super;
+}
+
+.tb-right { display: flex; align-items: center; gap: 8px; }
+
+.tb-clock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--tx2);
+  background: var(--bg3);
+  padding: 5px 9px; border-radius: 6px;
+  border: 1px solid var(--border);
+  letter-spacing: 1px;
+}
+
+.tb-shift-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--tx4);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+.tb-shift-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.tb-shift-dot.off { background: var(--red); }
+
+/* Bottom Nav */
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(5,13,26,0.96);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.ni {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 9px 4px 7px; gap: 3px;
+  cursor: pointer; border: none; background: none;
+  color: var(--tx3);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 9px; font-weight: 600; letter-spacing: 0.3px;
+  transition: color 0.2s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.ni.active { color: var(--cyan); }
+.ni:active { transform: scale(0.90); }
+.ni .ic-wrap {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.ni.active .ic-wrap { transform: translateY(-2px); }
+.ni.active .ic-wrap::after {
+  content: '';
+  position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+}
+.bdg {
+  position: absolute; top: 0; right: -4px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid rgba(5,13,26,0.96);
+  display: none;
+}
+.bdg.show { display: block; animation: pulse-badge 2s infinite; }
+@keyframes pulse-badge {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+/* Pages */
+.page {
+  display: none; flex-direction: column;
+  padding: 14px 14px 86px;
+  gap: 12px;
+  animation: page-in 0.22s ease;
+}
+.page.active { display: flex; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+
+/* Card */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 14px;
+  position: relative; overflow: hidden;
+}
+.card-glow {
+  position: absolute; top: -1px; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.6;
+}
+
+.card-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--tx2);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--cyan);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--cyan);
+  flex-shrink: 0;
+}
+
+/* Section header */
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px;
+}
+.sec-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px; font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--tx1);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 11px 18px;
+  border-radius: var(--r-md);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; letter-spacing: 0.3px;
+  position: relative; overflow: hidden;
+}
+.btn::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.15s;
+}
+.btn:active::after { background: rgba(255,255,255,0.08); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none !important; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+  color: #fff;
+  box-shadow: 0 4px 20px var(--cyan-glow);
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  color: #0a0e16;
+  box-shadow: 0 4px 20px var(--gold-glow);
+}
+.btn-green {
+  background: linear-gradient(135deg, var(--green), var(--green-dim));
+  color: #fff;
+  box-shadow: 0 4px 18px var(--green-glow);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--red), var(--red-dim));
+  color: #fff;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--tx2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { border-color: var(--border2); }
+.btn-sm { padding: 7px 12px; font-size: 11px; border-radius: var(--r-sm); }
+.btn-icon { padding: 8px; border-radius: var(--r-sm); }
+.btn-full { width: 100%; }
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 8px;
+  text-align: center;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s;
+}
+.stat-box::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+.stat-hadir::before { background: var(--green); }
+.stat-izin::before { background: var(--gold); }
+.stat-sakit::before { background: var(--cyan); }
+.stat-alpha::before { background: var(--red); }
+.stat-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px; font-weight: 900;
+  line-height: 1; margin-bottom: 3px;
+}
+.stat-hadir .stat-num { color: var(--green); }
+.stat-izin .stat-num { color: var(--gold); }
+.stat-sakit .stat-num { color: var(--cyan); }
+.stat-alpha .stat-num { color: var(--red); }
+.stat-label {
+  font-size: 9px; font-weight: 600;
+  color: var(--tx3); text-transform: uppercase; letter-spacing: 0.8px;
+}
+
+/* Shift bar */
+.shift-bar {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.shift-label { font-size: 10px; color: var(--tx3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.shift-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; color: var(--tx1); font-weight: 500;
+}
+.shift-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--tx2); }
+
+/* Scanner */
+.scanner-wrap {
+  position: relative; border-radius: var(--r-xl);
+  overflow: hidden; background: #000;
+  aspect-ratio: 1; width: 100%; max-width: 320px; margin: 0 auto;
+  box-shadow: 0 0 0 1px var(--border), 0 8px 32px rgba(0,0,0,0.5);
+}
+#qrVideo { width: 100%; height: 100%; object-fit: cover; }
+
+.scanner-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.scanner-frame {
+  width: 55%; aspect-ratio: 1;
+  position: relative;
+}
+.scanner-frame::before, .scanner-frame::after,
+.scanner-frame span::before, .scanner-frame span::after {
+  content: '';
+  position: absolute;
+  width: 22px; height: 22px;
+  border-color: var(--cyan);
+  border-style: solid;
+}
+.scanner-frame::before {
+  top: 0; left: 0;
+  border-width: 3px 0 0 3px; border-radius: 6px 0 0 6px;
+  box-shadow: -2px -2px 8px var(--cyan-glow);
+}
+.scanner-frame::after {
+  top: 0; right: 0;
+  border-width: 3px 3px 0 0; border-radius: 0 6px 0 0;
+  box-shadow: 2px -2px 8px var(--cyan-glow);
+}
+.scanner-frame span::before {
+  bottom: 0; left: 0;
+  border-width: 0 0 3px 3px; border-radius: 0 0 0 6px;
+  box-shadow: -2px 2px 8px var(--cyan-glow);
+}
+.scanner-frame span::after {
+  bottom: 0; right: 0;
+  border-width: 0 3px 3px 0; border-radius: 0 0 6px 0;
+  box-shadow: 2px 2px 8px var(--cyan-glow);
+}
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--gold), var(--cyan), transparent);
+  box-shadow: 0 0 12px var(--cyan);
+  animation: scan-anim 2s ease-in-out infinite;
+  top: 5%;
+}
+@keyframes scan-anim {
+  0%, 100% { top: 5%; opacity: 0.6; }
+  50% { top: 85%; opacity: 1; }
+}
+.scan-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 45%, rgba(0,0,0,0.6) 100%);
+}
+
+/* Scan status */
+.scan-status {
+  text-align: center; padding: 12px 16px;
+  border-radius: var(--r-md); font-weight: 600; font-size: 13px;
+  transition: all 0.3s; line-height: 1.4;
+}
+.scan-status.idle { background: rgba(45,74,96,0.3); color: var(--tx3); border: 1px solid var(--border); }
+.scan-status.success { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.scan-status.error { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.scan-status.warning { background: var(--gold-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+
+/* Success flash animation */
+@keyframes success-flash {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
+  50% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(16,185,129,0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+.scan-status.success { animation: success-flash 0.5s ease; }
+
+/* Absensi list items */
+.abs-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  margin-bottom: 6px;
+  transition: all 0.2s; gap: 10px; cursor: pointer;
+}
+.abs-item.hadir { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.05); }
+.abs-item.alpha { border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.04); }
+.abs-item.izin  { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.05); }
+.abs-item.sakit { border-color: rgba(14,165,233,0.35); background: rgba(14,165,233,0.05); }
+.abs-item:active { transform: scale(0.99); }
+
+.abs-name { font-weight: 600; font-size: 14px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abs-reg { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tx3); margin-top: 1px; }
+.abs-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tx2); }
+
+/* Status badges */
+.badge {
+  font-size: 9px; font-weight: 700;
+  padding: 3px 8px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.7px; white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-hadir { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.badge-alpha { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.badge-izin  { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+.badge-sakit { background: rgba(14,165,233,0.2); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3); }
+.badge-aktif { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+.badge-nonaktif { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+
+/* Tamping list */
+.tamp-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 13px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--glass);
+  margin-bottom: 6px;
+}
+.tamp-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg4), var(--cyan-dim));
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', sans-serif; font-size: 15px;
+  color: var(--cyan); flex-shrink: 0;
+  overflow: hidden;
+}
+.tamp-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.tamp-info { flex: 1; min-width: 0; }
+.tamp-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tamp-meta { font-size: 10px; color: var(--tx3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.tamp-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+/* Form elements */
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-label {
+  font-size: 10px; font-weight: 700;
+  color: var(--tx3); text-transform: uppercase; letter-spacing: 1px;
+}
+.form-input, .form-select, .form-textarea {
+  background: rgba(9,21,38,0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 11px 13px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px; color: var(--tx1);
+  outline: none; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.1);
+}
+.form-select option { background: var(--bg2); color: var(--tx1); }
+.form-input::placeholder { color: var(--tx4); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Search box */
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(9,21,38,0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.search-box input {
+  background: transparent; border: none; outline: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px; color: var(--tx1); flex: 1;
+}
+.search-box input::placeholder { color: var(--tx4); }
+
+/* Filter pills */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-pill {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px; font-weight: 600;
+  color: var(--tx3); cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.filter-pill.active {
+  background: rgba(14,165,233,0.15);
+  border-color: var(--cyan); color: var(--cyan);
+}
+
+/* Date tabs */
+.date-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.date-tabs::-webkit-scrollbar { display: none; }
+.date-tab {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 7px 12px;
+  font-size: 11px; font-weight: 600; color: var(--tx3);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  font-family: 'Space Grotesk', sans-serif; transition: all 0.2s;
+}
+.date-tab.active { background: rgba(14,165,233,0.15); border-color: var(--cyan); color: var(--cyan); }
+
+/* Progress bar */
+.progress-bar { height: 5px; background: rgba(14,165,233,0.08); border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); border-radius: 10px; transition: width 0.6s ease; }
+.progress-label { font-size: 10px; color: var(--tx3); margin-top: 3px; text-align: right; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  padding: 8px 6px; text-align: left;
+  color: var(--tx3); font-weight: 700; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 9px 6px; border-bottom: 1px solid rgba(14,165,233,0.05); }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* Log items */
+.log-item { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(14,165,233,0.05); font-size: 12px; }
+.log-item:last-child { border-bottom: none; }
+.log-time { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tx3); flex-shrink: 0; padding-top: 2px; }
+.log-msg { color: var(--tx2); line-height: 1.5; }
+
+/* Settings rows */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 14px; border-bottom: 1px solid var(--border); gap: 12px;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-weight: 600; font-size: 13px; color: var(--tx1); }
+.setting-desc { font-size: 10px; color: var(--tx3); margin-top: 2px; }
+
+/* Toast */
+#toast {
+  position: fixed; top: 64px; left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  z-index: 400;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 11px 20px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  opacity: 0; transition: all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap; pointer-events: none;
+  max-width: calc(100vw - 28px); text-align: center;
+  letter-spacing: 0.2px;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.success { border-color: rgba(16,185,129,0.5); color: #34d399; }
+#toast.error   { border-color: rgba(239,68,68,0.5);  color: #f87171; }
+#toast.info    { border-color: rgba(14,165,233,0.5); color: #38bdf8; }
+#toast.warning { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+
+/* Modal */
+.modal {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(2,8,16,0.88);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal.show { opacity: 1; pointer-events: all; }
+.modal-body {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: 20px 18px 28px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: 100%; max-width: 480px;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  max-height: 92vh; overflow-y: auto;
+  position: relative;
+}
+.modal-body::before {
+  content: '';
+  position: absolute; top: 0; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.5;
+}
+.modal.show .modal-body { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; background: var(--tx4); border-radius: 2px; margin: 0 auto 20px; }
+.modal-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 17px; font-weight: 700;
+  letter-spacing: 1px; margin-bottom: 16px; color: var(--tx1);
+}
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+/* Status pills (override) */
+.status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.status-pill {
+  flex: 1; min-width: 70px; padding: 11px 8px;
+  border-radius: var(--r-sm); border: 2px solid var(--border);
+  background: transparent;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px; font-weight: 700; color: var(--tx3);
+  cursor: pointer; text-align: center; transition: all 0.2s;
+  text-transform: capitalize; -webkit-tap-highlight-color: transparent;
+}
+.status-pill.hadir.active { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+.status-pill.alpha.active { border-color: var(--red); color: #f87171; background: var(--red-soft); }
+.status-pill.izin.active  { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.status-pill.sakit.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 32px 16px; color: var(--tx3); }
+.empty-icon { font-size: 34px; margin-bottom: 10px; }
+.empty-text { font-size: 13px; line-height: 1.6; }
+
+/* Info/warning boxes */
+.info-box {
+  background: var(--cyan-soft); border: 1px solid rgba(14,165,233,0.2);
+  border-radius: var(--r-sm); padding: 10px 12px;
+  font-size: 12px; color: #38bdf8; line-height: 1.6;
+}
+.warn-box {
+  background: var(--gold-soft); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: var(--r-sm); padding: 10px 12px;
+  font-size: 12px; color: #fbbf24; line-height: 1.6;
+}
+.success-box {
+  background: var(--green-soft); border: 1px solid rgba(16,185,129,0.2);
+  border-radius: var(--r-sm); padding: 10px 12px;
+  font-size: 12px; color: #34d399; line-height: 1.6;
+}
+
+/* GAS status box */
+.gas-box {
+  border-radius: var(--r-sm); padding: 10px 12px;
+  font-size: 12px; font-weight: 600;
+  line-height: 1.6; margin-top: 8px;
+  transition: all 0.3s;
+}
+.gas-box.idle    { background: rgba(45,74,96,0.3); color: var(--tx3); border: 1px solid var(--border); }
+.gas-box.ok      { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.gas-box.err     { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.gas-box.loading { background: var(--cyan-soft); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3); }
+
+/* ID CARD -------------------------------------------------- */
+.id-card {
+  width: 100%; max-width: 340px;
+  background: linear-gradient(135deg, #070f1e 0%, #0d2446 55%, #081620 100%);
+  border: 1px solid rgba(14,165,233,0.4);
+  border-radius: 16px; overflow: hidden;
+  position: relative; color: #fff; margin: 0 auto;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(14,165,233,0.08);
+}
+.id-card::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(14,165,233,0.08), transparent 70%);
+  pointer-events: none;
+}
+.id-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--gold), var(--purple), var(--cyan));
+  background-size: 200%;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+
+.idc-header {
+  background: linear-gradient(90deg, rgba(14,165,233,0.12), transparent);
+  padding: 10px 14px 9px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(14,165,233,0.12);
+}
+.idc-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px; font-weight: 900; color: #38bdf8; letter-spacing: 3px;
+}
+.idc-inst { font-size: 8px; color: rgba(148,184,209,0.8); line-height: 1.4; }
+.idc-reg {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--tx3); text-align: right;
+}
+
+.idc-body { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px 10px; }
+.idc-photo {
+  width: 60px; height: 72px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--bg4), var(--cyan-dim));
+  border: 2px solid rgba(14,165,233,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', sans-serif; font-size: 24px; color: #38bdf8;
+  flex-shrink: 0; overflow: hidden;
+}
+.idc-photo img { width: 100%; height: 100%; object-fit: cover; }
+.idc-data { flex: 1; }
+.idc-name { font-weight: 700; font-size: 14px; line-height: 1.2; margin-bottom: 3px; }
+.idc-number { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #38bdf8; }
+.idc-info { font-size: 10px; color: rgba(148,184,209,0.8); margin-top: 2px; }
+.idc-codes { display: flex; gap: 10px; margin-top: 10px; align-items: flex-end; }
+.idc-qr { background: #fff; padding: 3px; border-radius: 5px; flex-shrink: 0; }
+.idc-bc { background: #fff; padding: 3px 4px 2px; border-radius: 4px; flex: 1; overflow: hidden; }
+.idc-bc canvas, .idc-bc svg { display: block; max-width: 100%; }
+
+.idc-footer {
+  padding: 8px 14px;
+  border-top: 1px solid rgba(14,165,233,0.1);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.idc-valid { font-size: 9px; color: var(--tx3); }
+.idc-ver { font-size: 8px; color: var(--tx4); font-family: 'JetBrains Mono', monospace; }
+
+/* Panduan guide steps */
+.guide-step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(14,165,233,0.07); }
+.guide-step:last-child { border-bottom: none; }
+.guide-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; color: #fff;
+  flex-shrink: 0; box-shadow: 0 2px 12px var(--cyan-glow);
+}
+.guide-content h4 { font-size: 13px; font-weight: 700; color: var(--tx1); margin-bottom: 4px; }
+.guide-content p { font-size: 12px; color: var(--tx2); line-height: 1.6; }
+.guide-content code {
+  background: var(--cyan-soft); color: #38bdf8;
+  padding: 1px 5px; border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+}
+
+/* Code block */
+.code-block {
+  background: rgba(2,8,16,0.9); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: #38bdf8;
+  white-space: pre-wrap; overflow-x: auto;
+  line-height: 1.7; max-height: 360px; overflow-y: auto;
+}
+
+/* Photo upload */
+.photo-upload-area {
+  width: 90px; height: 110px; border-radius: 8px;
+  border: 2px dashed var(--border2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  background: rgba(9,21,38,0.5);
+}
+.photo-upload-area:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+.photo-upload-area img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.photo-upload-label { font-size: 10px; color: var(--tx3); text-align: center; margin-top: 4px; pointer-events: none; }
+
+/* Pulsing animation */
+@keyframes pulse-anim { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.pulsing { animation: pulse-anim 1.4s infinite; }
+
+/* Print styles */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .topbar, .bnav, .no-print { display: none !important; }
+  #printArea { display: flex !important; flex-wrap: wrap; gap: 10mm; padding: 8mm; }
+  .id-card { break-inside: avoid; color: #000 !important; background: #fff !important; border: 1px solid #ccc !important; width: 85mm !important; box-shadow: none !important; }
+  .id-card::after { display: none; }
+  .idc-brand, .idc-name, .idc-number, .idc-info, .idc-valid { color: #000 !important; }
+}
+
+/* PWA safe area */
+.page { padding-top: env(safe-area-inset-top, 0); }
+
+/* Responsive tweaks */
+@media (max-width: 360px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-num { font-size: 20px; }
+}
+@media (min-width: 640px) {
+  .page { max-width: 600px; margin: 0 auto; }
+  .modal-body { border-radius: var(--r-xl); margin-bottom: 24px; }
+}
+
+/* ID Card download button */
+.idc-dl-row { display: flex; gap: 8px; margin-top: 14px; }
+
+/* Scan result card (big success) */
+.scan-result-card {
+  display: none;
+  background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(9,21,38,0.8));
+  border: 1px solid rgba(16,185,129,0.35);
+  border-radius: var(--r-lg); padding: 16px;
+  text-align: center;
+  animation: result-in 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.scan-result-card.show { display: block; }
+@keyframes result-in {
+  from { opacity: 0; transform: scale(0.9) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.src-icon { font-size: 40px; margin-bottom: 6px; }
+.src-name { font-size: 18px; font-weight: 700; color: var(--tx1); }
+.src-reg { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--tx3); margin-top: 2px; }
+.src-time { font-size: 13px; color: #34d399; font-weight: 600; margin-top: 6px; }
+
+/* Tooltip */
+.tooltip { position: relative; }
+.tooltip-text {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 5px 9px;
+  font-size: 10px; color: var(--tx2); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.tooltip:hover .tooltip-text { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+<div id="toast"></div>
+<div id="printArea" style="display:none"></div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="tb-brand">SIAP<sup>v3</sup></div>
+  <div class="tb-right">
+    <div class="tb-clock" id="topClock">--:--:--</div>
+    <div class="tb-shift-dot" id="shiftDot" title="Status Shift"></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     PAGE: SCAN
+     ============================================================ -->
+<section class="page active" id="page-scan">
+  <!-- Shift bar -->
+  <div class="shift-bar">
+    <div>
+      <div class="shift-label">Shift Aktif</div>
+      <div class="shift-val" id="shiftLabel">--:-- – --:--</div>
+    </div>
+    <div class="shift-status">
+      <div class="tb-shift-dot" id="shiftDot2"></div>
+      <span id="shiftST" style="font-size:11px;color:var(--tx2)">—</span>
+    </div>
+  </div>
+
+  <!-- Scanner card -->
+  <div class="card" style="padding:12px">
+    <div class="card-title"><span>🎯</span> Scanner QR &amp; Barcode</div>
+    <div class="scanner-wrap">
+      <video id="qrVideo" playsinline muted autoplay></video>
+      <div class="scanner-overlay">
+        <div class="scanner-frame"><span></span><div class="scan-line"></div></div>
+      </div>
+      <div class="scan-vignette"></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnStart">▶ Mulai Scan</button>
+      <button class="btn btn-ghost" id="btnStop" style="display:none">⏹ Stop</button>
+      <button class="btn btn-ghost btn-sm" id="btnManual">⌨ Manual</button>
+      <button class="btn btn-ghost btn-sm" id="btnCam">🔄 Kamera</button>
+      <button class="btn btn-ghost btn-sm" id="btnTorch" style="display:none">🔦</button>
+    </div>
+  </div>
+
+  <!-- Scan status -->
+  <div class="scan-status idle" id="scanST">Arahkan kamera ke QR Code atau Barcode ID Card tamping</div>
+
+  <!-- Scan result big card -->
+  <div class="scan-result-card" id="scanResultCard">
+    <div class="src-icon" id="srcIcon">✅</div>
+    <div class="src-name" id="srcName">—</div>
+    <div class="src-reg" id="srcReg">—</div>
+    <div class="src-time" id="srcTime">—</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-box stat-hadir"><div class="stat-num" id="sH">0</div><div class="stat-label">Hadir</div></div>
+    <div class="stat-box stat-izin"><div class="stat-num" id="sI">0</div><div class="stat-label">Izin</div></div>
+    <div class="stat-box stat-sakit"><div class="stat-num" id="sS">0</div><div class="stat-label">Sakit</div></div>
+    <div class="stat-box stat-alpha"><div class="stat-num" id="sA">0</div><div class="stat-label">Alpha</div></div>
+  </div>
+
+  <!-- Recent scans -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="card-title" style="margin:0">Scan Terakhir</div>
+      <button class="btn btn-ghost btn-sm" id="btnClearScan">Hapus Hari Ini</button>
+    </div>
+    <div id="recentScans">
+      <div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Belum ada scan hari ini</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE: CHECKLIST
+     ============================================================ -->
+<section class="page" id="page-checklist">
+  <div class="sec-head">
+    <div class="sec-title">Ceklis Kehadiran</div>
+    <span style="font-size:11px;color:var(--tx3)" id="checkDate">—</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box stat-hadir"><div class="stat-num" id="cH">0</div><div class="stat-label">Hadir</div></div>
+    <div class="stat-box stat-izin"><div class="stat-num" id="cI">0</div><div class="stat-label">Izin</div></div>
+    <div class="stat-box stat-sakit"><div class="stat-num" id="cS">0</div><div class="stat-label">Sakit</div></div>
+    <div class="stat-box stat-alpha"><div class="stat-num" id="cA">0</div><div class="stat-label">Alpha</div></div>
+  </div>
+
+  <div>
+    <div class="progress-bar"><div class="progress-fill" id="cProg" style="width:0%"></div></div>
+    <div class="progress-label" id="cProgL">0 / 0 sudah diabsen</div>
+  </div>
+
+  <div class="search-box">
+    <span style="color:var(--tx3);font-size:14px">🔍</span>
+    <input type="text" placeholder="Cari nama atau nomor registrasi..." id="chkSearch"/>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-pill active chkf" data-f="all">Semua</button>
+    <button class="filter-pill chkf" data-f="hadir">Hadir</button>
+    <button class="filter-pill chkf" data-f="izin">Izin</button>
+    <button class="filter-pill chkf" data-f="sakit">Sakit</button>
+    <button class="filter-pill chkf" data-f="alpha">Alpha</button>
+  </div>
+
+  <div id="chkList"></div>
+</section>
+
+<!-- ============================================================
+     PAGE: TAMPING
+     ============================================================ -->
+<section class="page" id="page-tamping">
+  <div class="sec-head">
+    <div class="sec-title">Data Tamping</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" id="btnExpT">📥 CSV</button>
+      <button class="btn btn-primary btn-sm" id="btnAddT">+ Tambah</button>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <span style="color:var(--tx3);font-size:14px">🔍</span>
+    <input type="text" placeholder="Cari nama atau nomor registrasi..." id="tSearch"/>
+  </div>
+
+  <div id="tList"></div>
+</section>
+
+<!-- ============================================================
+     PAGE: REKAP
+     ============================================================ -->
+<section class="page" id="page-rekap">
+  <div class="sec-head">
+    <div class="sec-title">Rekap Absensi</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" id="btnExpR">📥 CSV</button>
+    </div>
+  </div>
+
+  <div class="date-tabs" id="rekTabs"></div>
+
+  <div class="stats-grid">
+    <div class="stat-box stat-hadir"><div class="stat-num" id="rH">0</div><div class="stat-label">Hadir</div></div>
+    <div class="stat-box stat-izin"><div class="stat-num" id="rI">0</div><div class="stat-label">Izin</div></div>
+    <div class="stat-box stat-sakit"><div class="stat-num" id="rS">0</div><div class="stat-label">Sakit</div></div>
+    <div class="stat-box stat-alpha"><div class="stat-num" id="rA">0</div><div class="stat-label">Alpha</div></div>
+  </div>
+
+  <div class="card" style="overflow-x:auto"><div id="rekTbl"></div></div>
+
+  <!-- Google Sheets integration -->
+  <div class="card" style="border-color:rgba(245,158,11,0.25)">
+    <div class="card-glow"></div>
+    <div class="card-title"><span>📊</span> Google Sheets</div>
+    <div class="gas-box idle" id="gasBox">URL Google Apps Script belum dikonfigurasi</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-green btn-full" id="btnKirim">Kirim Rekap ke Sheets</button>
+      <button class="btn btn-ghost btn-sm" id="btnTest">🔌 Test</button>
+      <button class="btn btn-ghost btn-sm" id="btnPanduanRekap">📖 Panduan</button>
+    </div>
+  </div>
+
+  <!-- Log aktivitas -->
+  <div class="card">
+    <div class="card-title"><span>📋</span> Log Aktivitas</div>
+    <div id="logBox" style="max-height:200px;overflow-y:auto"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE: SETTINGS
+     ============================================================ -->
+<section class="page" id="page-settings">
+  <div class="sec-title" style="margin-bottom:4px">Pengaturan</div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="setting-row">
+      <div><div class="setting-label">Jam Mulai Shift</div><div class="setting-desc">Waktu masuk tamping</div></div>
+      <input type="time" class="form-input" id="sJamM" style="width:110px"/>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Jam Selesai Shift</div><div class="setting-desc">Waktu selesai tamping</div></div>
+      <input type="time" class="form-input" id="sJamS" style="width:110px"/>
+    </div>
+    <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div><div class="setting-label">Nama Instansi</div><div class="setting-desc">Tampil di ID Card</div></div>
+      <input type="text" class="form-input" id="sInstansi" placeholder="Nama Instansi / Lapas / BAPAS"/>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">PIN Admin</div><div class="setting-desc">Pengamanan data (4 digit)</div></div>
+      <input type="password" class="form-input" id="sPin" placeholder="****" maxlength="4" style="width:80px;text-align:center"/>
+    </div>
+  </div>
+
+  <!-- Google Sheets -->
+  <div class="card">
+    <div class="card-title"><span>🔗</span> Integrasi Google Sheets</div>
+    <div class="form-group">
+      <label class="form-label">URL Google Apps Script (GAS)</label>
+      <input type="url" class="form-input" id="sGasUrl" placeholder="https://script.google.com/macros/s/xxxxx/exec"/>
+    </div>
+    <div class="info-box">Salin URL deploy dari Google Apps Script. <a href="#" id="linkPanduan" style="color:var(--cyan);font-weight:700">Lihat panduan lengkap →</a></div>
+  </div>
+
+  <!-- Tools -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="setting-row">
+      <div><div class="setting-label">Cetak Semua ID Card</div></div>
+      <button class="btn btn-ghost btn-sm no-print" id="btnPrintAll">🖨 Cetak</button>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Export Data Tamping</div></div>
+      <button class="btn btn-ghost btn-sm" id="btnExpT2">📥 CSV</button>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Import Data Tamping</div></div>
+      <button class="btn btn-ghost btn-sm" id="btnImpT">📤 Import</button>
+    </div>
+    <input type="file" id="impFile" accept=".csv" style="display:none"/>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label" style="color:var(--red)">Hapus Semua Absensi</div>
+        <div class="setting-desc" style="color:var(--red)">Tidak dapat dikembalikan!</div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="btnHapusAll">Hapus</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label" style="color:var(--red)">Reset Semua Data</div>
+        <div class="setting-desc" style="color:var(--red)">Hapus tamping + absensi!</div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="btnResetAll">Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px;color:var(--tx3);text-align:center;line-height:1.8">
+      <span style="font-family:'Orbitron',sans-serif;font-size:12px;color:var(--tx2)">SIAP v3.0</span><br/>
+      Sistem Absensi Premium · Data tersimpan lokal di browser<br/>
+      <span style="font-size:10px;color:var(--tx4)">IndexedDB + localStorage backup</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PAGE: PANDUAN
+     ============================================================ -->
+<section class="page" id="page-panduan">
+  <div class="sec-title" style="margin-bottom:4px">Panduan Setup Google Sheets</div>
+
+  <div class="card" style="border-color:rgba(245,158,11,0.3)">
+    <div class="card-title" style="color:var(--gold)"><span>⚠</span> WAJIB DILAKUKAN</div>
+    <div class="warn-box" style="margin-bottom:14px">Tanpa langkah ini, data TIDAK akan masuk ke Spreadsheet. Ikuti persis dari Langkah 1 sampai 6.</div>
+
+    <div class="guide-step"><div class="guide-num">1</div><div class="guide-content"><h4>Buat Google Spreadsheet Baru</h4><p>Buka <b>sheets.new</b> di browser. Beri nama file. Salin ID dari URL:<br/><code>docs.google.com/spreadsheets/d/<b>[ID INI]</b>/edit</code></p></div></div>
+    <div class="guide-step"><div class="guide-num">2</div><div class="guide-content"><h4>Buka Apps Script</h4><p>Dari Spreadsheet → menu <b>Extensions → Apps Script</b>. Hapus kode lama, paste kode di bawah:</p></div></div>
+
+    <div class="code-block" id="gasCodeBox">const SPREADSHEET_ID = 'GANTI_DENGAN_ID_SPREADSHEET_ANDA';
+
+function doGet(e) { return handleReq(e.parameter); }
+function doPost(e) {
+  if (e.parameter && e.parameter.action) return handleReq(e.parameter);
+  if (e.postData) {
+    var params = {};
+    e.postData.contents.split('&').forEach(function(pair) {
+      var idx = pair.indexOf('=');
+      if (idx > 0) params[decodeURIComponent(pair.substring(0,idx))] = decodeURIComponent(pair.substring(idx+1));
+    });
+    return handleReq(params);
+  }
+  return jsonResp({status:'error',msg:'Tidak ada data'});
+}
+
+function handleReq(p) {
+  try {
+    var action = p.action || '';
+    var cb = p.cb || '';
+    if (action === 'test') return jsonResp({status:'ok',msg:'Koneksi berhasil! Script aktif.'},cb);
+    if (action === 'rekap') {
+      var tanggal = p.tanggal || 'unknown';
+      var dataB64 = p.data_b64 || '';
+      if (!dataB64) return jsonResp({status:'error',msg:'Data kosong'},cb);
+      var decoded = Utilities.newBlob(Utilities.base64Decode(dataB64)).getDataAsString();
+      var rekap = JSON.parse(decoded);
+      if (!Array.isArray(rekap) || rekap.length === 0) return jsonResp({status:'error',msg:'Data tidak valid'},cb);
+      var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+      var sheet = ss.getSheetByName(tanggal);
+      if (!sheet) {
+        sheet = ss.insertSheet(tanggal);
+        sheet.appendRow(['No','Nama','No Registrasi','Divisi','JK','Status','Jam','Waktu Dikirim']);
+        sheet.getRange(1,1,1,8).setBackground('#0d1f35').setFontColor('#38bdf8').setFontWeight('bold');
+      }
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) sheet.getRange(2,1,lastRow-1,sheet.getLastColumn()).clearContent();
+      var waktu = p.waktu || '-';
+      rekap.forEach(function(r,i) {
+        sheet.appendRow([i+1,r.nama||'',r.reg||'',r.divisi||'',r.jk||'',r.status||'alpha',r.jam||'-',waktu]);
+      });
+      return jsonResp({status:'ok',msg:'Berhasil! '+rekap.length+' baris disimpan.',sheet:tanggal},cb);
+    }
+    return jsonResp({status:'error',msg:'Action tidak dikenal: '+action},cb);
+  } catch(err) {
+    return jsonResp({status:'error',msg:'Error: '+err.message},cb);
+  }
+}
+
+function jsonResp(obj, cb) {
+  var json = JSON.stringify(obj);
+  var out = cb ? cb+'('+json+')' : json;
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JAVASCRIPT);
+}</div>
+
+    <div class="guide-step" style="margin-top:14px"><div class="guide-num">3</div><div class="guide-content"><h4>Ganti SPREADSHEET_ID</h4><p>Di baris pertama kode, ganti <code>'GANTI_DENGAN_ID_SPREADSHEET_ANDA'</code> dengan ID spreadsheet yang disalin tadi.</p></div></div>
+    <div class="guide-step"><div class="guide-num">4</div><div class="guide-content"><h4>Deploy sebagai Web App</h4><p>Klik <b>Deploy → New deployment → Web app</b>. Isi: <b>Execute as: Me</b>, <b>Who has access: Anyone</b>. Klik Deploy, copy URL.</p></div></div>
+    <div class="guide-step"><div class="guide-num">5</div><div class="guide-content"><h4>Paste URL di Pengaturan</h4><p>Buka halaman <b>Pengaturan</b> di SIAP, paste URL ke kolom "URL Google Apps Script".</p></div></div>
+    <div class="guide-step"><div class="guide-num">6</div><div class="guide-content"><h4>Test Koneksi</h4><p>Buka <b>Rekap → Test Koneksi</b>. Jika muncul "Koneksi berhasil", setup selesai!</p></div></div>
+
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-primary btn-full" id="btnCopyGAS">📋 Salin Kode GAS</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BOTTOM NAV
+     ============================================================ -->
+<nav class="bnav">
+  <button class="ni active" id="nav-scan">
+    <div class="ic-wrap">
+      <div class="bdg show" id="bdgScan"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10"/></svg>
+    </div>
+    <span>Scan</span>
+  </button>
+  <button class="ni" id="nav-checklist">
+    <div class="ic-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <span>Absensi</span>
+  </button>
+  <button class="ni" id="nav-tamping">
+    <div class="ic-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <span>Tamping</span>
+  </button>
+  <button class="ni" id="nav-rekap">
+    <div class="ic-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </div>
+    <span>Rekap</span>
+  </button>
+  <button class="ni" id="nav-panduan">
+    <div class="ic-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <span>Panduan</span>
+  </button>
+  <button class="ni" id="nav-settings">
+    <div class="ic-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <span>Setting</span>
+  </button>
+</nav>
+
+</div><!-- #app -->
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Modal: Tambah/Edit Tamping -->
+<div class="modal" id="moTamping">
+  <div class="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="moTTitle">Tambah Tamping</div>
+
+    <!-- Photo upload -->
+    <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px">
+      <div>
+        <div class="photo-upload-area" id="photoUploadArea" onclick="document.getElementById('photoFile').click()">
+          <img id="photoPreview" src="" alt="" style="display:none"/>
+          <span style="font-size:24px">📷</span>
+          <div class="photo-upload-label">Upload Foto</div>
+        </div>
+        <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"/>
+      </div>
+      <div style="flex:1">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap *</label>
+          <input type="text" class="form-input" id="fNama" placeholder="Nama lengkap tamping"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">No. Registrasi *</label>
+          <input type="text" class="form-input" id="fReg" placeholder="TMP-001" style="text-transform:uppercase"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Divisi / Blok</label>
+        <input type="text" class="form-input" id="fDiv" placeholder="Dapur, Blok A"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin</label>
+        <select class="form-select" id="fJK">
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Shift</label>
+      <select class="form-select" id="fShift">
+        <option value="pagi">Pagi</option>
+        <option value="siang">Siang</option>
+        <option value="malam">Malam</option>
+        <option value="all">Semua Shift</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Keterangan</label>
+      <input type="text" class="form-input" id="fKet" placeholder="Opsional"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnCancelT">Batal</button>
+      <button class="btn btn-primary" id="btnSaveT">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: ID Card Preview -->
+<div class="modal" id="moID">
+  <div class="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title">ID Card Tamping</div>
+    <div id="idPreview"></div>
+    <div class="idc-dl-row">
+      <button class="btn btn-ghost" id="btnCloseID">✕ Tutup</button>
+      <button class="btn btn-gold" id="btnPrintID">🖨 Cetak</button>
+      <button class="btn btn-primary" id="btnDownloadID">⬇ PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Input Manual -->
+<div class="modal" id="moManual">
+  <div class="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⌨ Input Manual</div>
+    <div class="form-group">
+      <label class="form-label">No. Registrasi atau Nama</label>
+      <input type="text" class="form-input" id="fManReg" placeholder="Ketik No. Reg atau nama..." style="text-transform:uppercase"/>
+    </div>
+    <div id="fManSuggest" style="display:none;margin-bottom:12px"></div>
+    <div class="form-group">
+      <label class="form-label">Status Kehadiran</label>
+      <select class="form-select" id="fManSt">
+        <option value="hadir">✅ Hadir</option>
+        <option value="izin">🟡 Izin</option>
+        <option value="sakit">🔵 Sakit</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnCancelM">Batal</button>
+      <button class="btn btn-primary" id="btnSubmitM">Absen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Override Status -->
+<div class="modal" id="moOverride">
+  <div class="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ubah Status Kehadiran</div>
+    <div id="ovName" style="font-size:15px;font-weight:600;color:var(--tx1);margin-bottom:14px"></div>
+    <div class="status-pills" id="ovPills"></div>
+    <div style="margin-top:16px">
+      <button class="btn btn-ghost btn-full" id="btnCancelOv">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm -->
+<div class="modal" id="moConfirm">
+  <div class="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="cfTitle">Konfirmasi</div>
+    <div id="cfBody" style="font-size:13px;color:var(--tx2);line-height:1.7;margin-bottom:4px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnCancelCf">Batal</button>
+      <button class="btn btn-danger" id="btnOkCf">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCRIPT
+     ============================================================ -->
+<script>
+'use strict';
+/* ============================================================
+   SIAP v3.0 — Production JavaScript
+   ============================================================ */
+
+/* ---- Utility functions ---- */
+/**
+ * Escape HTML to prevent XSS
+ */
+function esc(s) {
+  if (s == null) return '';
+  var d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+/**
+ * Base64 encode UTF-8 string
+ */
+function toB64(s) {
+  try { return btoa(unescape(encodeURIComponent(s))); }
+  catch(e) { return btoa(s); }
+}
+
+/**
+ * Generate unique ID
+ */
+function gid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/**
+ * Get today's date key (YYYY-MM-DD)
+ */
+function tday() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/**
+ * Get current full time string
+ */
+function tnow() {
+  return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/**
+ * Get current short time (HH:MM)
+ */
+function tshort() {
+  return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * Format date key to readable string
+ */
+function fdate(s) {
+  if (!s) return '—';
+  try {
+    var d = new Date(s + 'T00:00:00');
+    return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  } catch(e) { return s; }
+}
+
+/**
+ * Vibrate device
+ */
+function vib(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e) {}
+}
+
+/**
+ * Sanitize input string (anti-XSS)
+ */
+function sanitize(s) {
+  return String(s || '').replace(/[<>"'&]/g, function(c) {
+    return {'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c];
+  });
+}
+
+/* ============================================================
+   STORAGE — IndexedDB + localStorage fallback
+   ============================================================ */
+var DB = {
+  /* Save to localStorage (primary, fast) */
+  s: function(k, v) {
+    try { localStorage.setItem('siap3_' + k, JSON.stringify(v)); } catch(e) {
+      console.warn('[SIAP] Storage save failed:', e);
+    }
+  },
+  /* Get from localStorage */
+  g: function(k) {
+    try { return JSON.parse(localStorage.getItem('siap3_' + k)) || null; } catch(e) { return null; }
+  },
+  /* Delete key */
+  d: function(k) {
+    try { localStorage.removeItem('siap3_' + k); } catch(e) {}
+  }
+};
+
+/* ============================================================
+   STATE — Central application state
+   ============================================================ */
+var S = {
+  tampings:  DB.g('tampings')  || [],
+  absensi:   DB.g('absensi')   || {},
+  logs:      DB.g('logs')      || [],
+  settings:  DB.g('settings')  || { jamMulai: '08:00', jamSelesai: '16:00', instansi: '', gasUrl: '', pin: '' },
+  photos:    DB.g('photos')    || {},  // id -> base64
+  /* UI state */
+  page:       'scan',
+  chkFilter:  'all',
+  rekDate:    tday(),
+  editId:     null,
+  ovId:       null,
+  prevId:     null,
+  /* Scanner state */
+  scanning:   false,
+  stream:     null,
+  loop:       null,
+  camFace:    'environment',
+  scanMap:    {},   // data -> last scan timestamp (anti-duplicate)
+  torchOn:    false,
+  torchTrack: null,
+};
+
+/**
+ * Save state key to storage
+ */
+function sv(k) { DB.s(k, S[k]); }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+var _toastTimer;
+/**
+ * Show toast notification
+ * @param {string} msg - Message to display
+ * @param {string} type - 'success'|'error'|'info'|'warning'
+ * @param {number} dur - Duration in ms
+ */
+function toast(msg, type, dur) {
+  type = type || 'info';
+  dur  = dur  || 3000;
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function() { el.className = ''; }, dur);
+}
+
+/* ============================================================
+   ACTIVITY LOG
+   ============================================================ */
+/**
+ * Add entry to activity log
+ */
+function addLog(msg) {
+  S.logs.unshift({ time: tnow(), msg: msg });
+  if (S.logs.length > 300) S.logs = S.logs.slice(0, 300);
+  sv('logs');
+  if (S.page === 'rekap') rLog();
+}
+
+/**
+ * Render activity log
+ */
+function rLog() {
+  var c = document.getElementById('logBox');
+  if (!c) return;
+  if (!S.logs.length) {
+    c.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Belum ada aktivitas</div></div>';
+    return;
+  }
+  c.innerHTML = S.logs.slice(0, 60).map(function(l) {
+    return '<div class="log-item"><span class="log-time">' + esc(l.time) + '</span><span class="log-msg">' + l.msg + '</span></div>';
+  }).join('');
+}
+
+/* ============================================================
+   CLOCK & SHIFT STATUS
+   ============================================================ */
+/**
+ * Tick the clock and update shift status
+ */
+function tickClock() {
+  var n = new Date();
+  document.getElementById('topClock').textContent = tnow();
+
+  var s = S.settings;
+  document.getElementById('shiftLabel').textContent = (s.jamMulai || '08:00') + ' – ' + (s.jamSelesai || '16:00');
+
+  var toMin = function(x) { var a = (x || '').split(':'); return parseInt(a[0] || 0) * 60 + parseInt(a[1] || 0); };
+  var nm = n.getHours() * 60 + n.getMinutes();
+  var isOpen = nm >= toMin(s.jamMulai || '08:00') && nm <= toMin(s.jamSelesai || '16:00');
+
+  var dotEls = [document.getElementById('shiftDot'), document.getElementById('shiftDot2')];
+  dotEls.forEach(function(el) {
+    if (el) el.className = 'tb-shift-dot ' + (isOpen ? 'on' : 'off');
+  });
+  var stEl = document.getElementById('shiftST');
+  if (stEl) stEl.textContent = isOpen ? 'Shift Aktif' : 'Di Luar Shift';
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+var NAV_PAGES = ['scan', 'checklist', 'tamping', 'rekap', 'panduan', 'settings'];
+
+/**
+ * Navigate to a page
+ */
+function nav(pg) {
+  NAV_PAGES.forEach(function(p) {
+    var el = document.getElementById('page-' + p);
+    if (el) el.classList.remove('active');
+    var nv = document.getElementById('nav-' + p);
+    if (nv) nv.classList.remove('active');
+  });
+
+  var page = document.getElementById('page-' + pg);
+  if (page) page.classList.add('active');
+  var navBtn = document.getElementById('nav-' + pg);
+  if (navBtn) navBtn.classList.add('active');
+
+  S.page = pg;
+  if (pg !== 'scan') stopScan();
+  if (pg === 'checklist') rChk();
+  if (pg === 'tamping')   rTamp();
+  if (pg === 'rekap')     { rRekap(); gasStatus(); }
+  if (pg === 'settings')  ldSet();
+  if (pg === 'scan')      { updSS(); rRecent(); }
+
+  /* Scroll to top */
+  page && page.scrollTo && page.scrollTo(0, 0);
+}
+
+/* Bottom nav delegation */
+document.querySelector('.bnav').addEventListener('click', function(e) {
+  var btn = e.target.closest('.ni');
+  if (!btn) return;
+  var id = btn.id;
+  if (id && id.indexOf('nav-') === 0) nav(id.replace('nav-', ''));
+});
+
+/* ============================================================
+   MODAL SYSTEM
+   ============================================================ */
+function openM(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.add('show');
+}
+function closeM(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.remove('show');
+}
+function showCf(title, body, okFn) {
+  document.getElementById('cfTitle').textContent = title;
+  document.getElementById('cfBody').innerHTML = body;
+  document.getElementById('btnOkCf').onclick = function() { closeM('moConfirm'); okFn(); };
+  openM('moConfirm');
+}
+
+/* Close modal on backdrop click */
+document.querySelectorAll('.modal').forEach(function(el) {
+  el.addEventListener('click', function(e) {
+    if (e.target === el) el.classList.remove('show');
+  });
+});
+
+/* ============================================================
+   STATISTICS
+   ============================================================ */
+/**
+ * Calculate attendance statistics for a given date
+ */
+function cStat(dateKey) {
+  var d = S.absensi[dateKey] || {};
+  var h = 0, i = 0, s = 0, a = 0;
+  S.tampings.forEach(function(t) {
+    var r = d[t.id];
+    if (!r || r.status === 'alpha') { a++; return; }
+    if (r.status === 'hadir')  h++;
+    else if (r.status === 'izin')   i++;
+    else if (r.status === 'sakit')  s++;
+    else a++;
+  });
+  return { h: h, i: i, s: s, a: a };
+}
+
+/**
+ * Update scan page stats
+ */
+function updSS() {
+  var st = cStat(tday());
+  document.getElementById('sH').textContent = st.h;
+  document.getElementById('sI').textContent = st.i;
+  document.getElementById('sS').textContent = st.s;
+  document.getElementById('sA').textContent = st.a;
+  document.getElementById('bdgScan').classList.toggle('show', st.h > 0);
+}
+
+/* ============================================================
+   SCANNER — QR + Barcode (jsQR primary, BarcodeDetector if available)
+   ============================================================ */
+var sc = document.createElement('canvas');
+var sx = sc.getContext('2d');
+var _nativeBD = null;  // BarcodeDetector instance
+
+/* Initialize BarcodeDetector if supported */
+try {
+  if ('BarcodeDetector' in window) {
+    _nativeBD = new BarcodeDetector({
+      formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8', 'data_matrix']
+    });
+  }
+} catch(e) {}
+
+/**
+ * Set scan status display
+ */
+function setSS(msg, type) {
+  var el = document.getElementById('scanST');
+  el.textContent = msg;
+  el.className = 'scan-status ' + type;
+}
+
+/**
+ * Show big result card after successful scan
+ */
+function showResultCard(nama, reg, time) {
+  var card = document.getElementById('scanResultCard');
+  document.getElementById('srcIcon').textContent = '✅';
+  document.getElementById('srcName').textContent = nama;
+  document.getElementById('srcReg').textContent = reg;
+  document.getElementById('srcTime').textContent = '🕐 Hadir · ' + time;
+  card.classList.add('show');
+  setTimeout(function() { card.classList.remove('show'); }, 3500);
+}
+
+/**
+ * Start camera and scanning
+ */
+function startScan() {
+  var constraints = {
+    video: {
+      facingMode: { ideal: S.camFace },
+      width: { ideal: 1280 },
+      height: { ideal: 720 }
+    }
+  };
+  navigator.mediaDevices.getUserMedia(constraints)
+  .then(function(stream) {
+    S.stream = stream;
+    var v = document.getElementById('qrVideo');
+    v.srcObject = stream;
+    v.play();
+    S.scanning = true;
+
+    document.getElementById('btnStart').style.display = 'none';
+    document.getElementById('btnStop').style.display = '';
+    setSS('Mencari QR Code atau Barcode...', 'idle');
+
+    /* Check torch support */
+    var track = stream.getVideoTracks()[0];
+    S.torchTrack = track;
+    try {
+      var caps = track.getCapabilities && track.getCapabilities();
+      if (caps && caps.torch) {
+        document.getElementById('btnTorch').style.display = '';
+      }
+    } catch(e) {}
+
+    /* Start scan loop */
+    S.loop = requestAnimationFrame(scanFrame);
+  })
+  .catch(function(e) {
+    toast('Kamera gagal: ' + (e.message || e), 'error', 4000);
+    setSS('❌ Kamera tidak bisa diakses: ' + (e.message || ''), 'error');
+  });
+}
+
+/**
+ * Stop scanning and release camera
+ */
+function stopScan() {
+  if (S.stream) {
+    S.stream.getTracks().forEach(function(t) { t.stop(); });
+    S.stream = null;
+    S.torchTrack = null;
+    S.torchOn = false;
+    document.getElementById('btnTorch').style.display = 'none';
+  }
+  cancelAnimationFrame(S.loop);
+  S.scanning = false;
+  document.getElementById('btnStart').style.display = '';
+  document.getElementById('btnStop').style.display = 'none';
+}
+
+/**
+ * Switch between front/rear camera
+ */
+function switchCam() {
+  S.camFace = (S.camFace === 'environment') ? 'user' : 'environment';
+  if (S.scanning) { stopScan(); startScan(); }
+  toast('Kamera diganti', 'info', 1200);
+}
+
+/**
+ * Toggle torch/flashlight
+ */
+function toggleTorch() {
+  if (!S.torchTrack) return;
+  S.torchOn = !S.torchOn;
+  try {
+    S.torchTrack.applyConstraints({ advanced: [{ torch: S.torchOn }] });
+    document.getElementById('btnTorch').textContent = S.torchOn ? '🔦 ON' : '🔦';
+    toast(S.torchOn ? 'Senter ON' : 'Senter OFF', 'info', 1000);
+  } catch(e) { toast('Senter tidak didukung', 'warning', 1500); }
+}
+
+/**
+ * Main scan frame loop
+ */
+function scanFrame() {
+  if (!S.scanning) return;
+  var v = document.getElementById('qrVideo');
+
+  if (v.readyState < v.HAVE_ENOUGH_DATA) {
+    S.loop = requestAnimationFrame(scanFrame);
+    return;
+  }
+
+  sc.width  = v.videoWidth;
+  sc.height = v.videoHeight;
+
+  if (!sc.width || !sc.height) {
+    S.loop = requestAnimationFrame(scanFrame);
+    return;
+  }
+
+  sx.drawImage(v, 0, 0);
+
+  /* Try native BarcodeDetector first (fastest) */
+  if (_nativeBD) {
+    _nativeBD.detect(sc)
+    .then(function(barcodes) {
+      if (barcodes && barcodes.length > 0) {
+        procScan(barcodes[0].rawValue.trim());
+      } else {
+        S.loop = requestAnimationFrame(scanFrame);
+      }
+    })
+    .catch(function() {
+      /* Fallback to jsQR */
+      var img = sx.getImageData(0, 0, sc.width, sc.height);
+      var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      if (code) { procScan(code.data.trim()); }
+      else { S.loop = requestAnimationFrame(scanFrame); }
+    });
+  } else {
+    /* jsQR fallback */
+    var img = sx.getImageData(0, 0, sc.width, sc.height);
+    var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+    if (code) { procScan(code.data.trim()); }
+    else { S.loop = requestAnimationFrame(scanFrame); }
+  }
+}
+
+/**
+ * Process scanned data (QR or barcode)
+ * @param {string} data - Raw scanned string
+ */
+function procScan(data) {
+  if (!data) { S.loop = requestAnimationFrame(scanFrame); return; }
+
+  /* Anti-duplicate: 3 second cooldown per code */
+  var now = Date.now();
+  var lt = S.scanMap[data] || 0;
+  if (now - lt < 3000) {
+    S.loop = requestAnimationFrame(scanFrame);
+    return;
+  }
+  S.scanMap[data] = now;
+
+  /* Try to find tamping by reg, id, or name abbreviation */
+  var t = findTamping(data);
+
+  if (!t) {
+    setSS('❌ Kode tidak dikenali: ' + sanitize(data), 'error');
+    toast('Kode tidak dikenali', 'error');
+    addLog('Scan gagal — <b>' + esc(data) + '</b> tidak ditemukan');
+    vib([100, 50, 100]);
+    setTimeout(function() { S.loop = requestAnimationFrame(scanFrame); }, 2200);
+    return;
+  }
+
+  var td = tday();
+  if (!S.absensi[td]) S.absensi[td] = {};
+
+  /* Check if already scanned today */
+  if (S.absensi[td][t.id]) {
+    var ex = S.absensi[td][t.id];
+    setSS('⚠ ' + esc(t.nama) + ' sudah absen (' + ex.status.toUpperCase() + ') jam ' + ex.time, 'warning');
+    toast('Sudah diabsen', 'warning');
+    vib([200]);
+    setTimeout(function() { S.loop = requestAnimationFrame(scanFrame); }, 2500);
+    return;
+  }
+
+  /* Mark attendance */
+  var jm = tshort();
+  S.absensi[td][t.id] = { status: 'hadir', time: jm, scanBy: 'qr' };
+  sv('absensi');
+
+  addLog('<b>' + esc(t.nama) + '</b> — Hadir jam ' + jm + ' (scan)');
+  setSS('✅ ' + esc(t.nama) + ' — HADIR jam ' + jm, 'success');
+  showResultCard(t.nama, t.reg, jm);
+  toast(esc(t.nama) + ' — Hadir', 'success');
+  vib([60, 30, 60]);
+  updSS();
+  rRecent();
+
+  /* Play success sound */
+  playBeep(880, 0.1, 'success');
+
+  setTimeout(function() { S.loop = requestAnimationFrame(scanFrame); }, 2000);
+}
+
+/**
+ * Find tamping by reg, id, or scan data
+ */
+function findTamping(data) {
+  data = (data || '').trim();
+  /* Match by exact reg */
+  var t = S.tampings.find(function(x) { return x.reg === data; });
+  if (t) return t;
+  /* Match by ID */
+  t = S.tampings.find(function(x) { return x.id === data; });
+  if (t) return t;
+  /* Match by reg inside composite barcode (reg|id|name) */
+  var parts = data.split('|');
+  if (parts.length > 1) {
+    t = S.tampings.find(function(x) { return x.reg === parts[0] || x.id === parts[1]; });
+    if (t) return t;
+  }
+  return null;
+}
+
+/**
+ * Play a short beep sound
+ */
+function playBeep(freq, vol, type) {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = freq || 880;
+    gain.gain.value = vol || 0.1;
+    osc.type = (type === 'success') ? 'sine' : 'square';
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    setTimeout(function() { ctx.close(); }, 300);
+  } catch(e) {}
+}
+
+/* Cleanup on page unload */
+window.addEventListener('beforeunload', stopScan);
+
+/* ============================================================
+   RECENT SCANS RENDER
+   ============================================================ */
+function rRecent() {
+  var td = tday();
+  var d = S.absensi[td] || {};
+  var arr = [];
+  Object.keys(d).forEach(function(id) {
+    var r = d[id];
+    var t = S.tampings.find(function(x) { return x.id === id; });
+    arr.push({ id: id, status: r.status, time: r.time, nama: t ? t.nama : '(deleted)', reg: t ? t.reg : '—' });
+  });
+  arr.sort(function(a, b) { return b.time.localeCompare(a.time); });
+  arr = arr.slice(0, 12);
+
+  var c = document.getElementById('recentScans');
+  if (!arr.length) {
+    c.innerHTML = '<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Belum ada scan hari ini</div></div>';
+    return;
+  }
+  c.innerHTML = arr.map(function(e) {
+    return '<div class="abs-item ' + e.status + '">' +
+      '<div><div class="abs-name">' + esc(e.nama) + '</div>' +
+      '<div class="abs-reg">' + esc(e.reg) + '</div></div>' +
+      '<div style="text-align:right">' +
+      '<div class="badge badge-' + e.status + '">' + esc(e.status) + '</div>' +
+      '<div class="abs-time">' + esc(e.time) + '</div></div></div>';
+  }).join('');
+}
+
+/* ============================================================
+   MANUAL INPUT
+   ============================================================ */
+/* Live search suggestions for manual input */
+document.getElementById('fManReg').addEventListener('input', function() {
+  var q = this.value.trim().toLowerCase();
+  var sug = document.getElementById('fManSuggest');
+  if (!q || q.length < 2) { sug.style.display = 'none'; return; }
+  var matches = S.tampings.filter(function(t) {
+    return t.reg.toLowerCase().indexOf(q) !== -1 || t.nama.toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 5);
+  if (!matches.length) { sug.style.display = 'none'; return; }
+  sug.style.display = 'block';
+  sug.innerHTML = matches.map(function(t) {
+    return '<div onclick="selectManual(\'' + t.id + '\')" style="padding:8px 10px;border-radius:6px;border:1px solid var(--border);margin-bottom:4px;cursor:pointer;background:var(--glass);font-size:13px;">' +
+      '<b>' + esc(t.nama) + '</b> <span style="color:var(--tx3);font-family:\'JetBrains Mono\',monospace;font-size:10px">' + esc(t.reg) + '</span></div>';
+  }).join('');
+});
+
+function selectManual(id) {
+  var t = S.tampings.find(function(x) { return x.id === id; });
+  if (!t) return;
+  document.getElementById('fManReg').value = t.reg;
+  document.getElementById('fManSuggest').style.display = 'none';
+}
+
+function submitManual() {
+  var raw = document.getElementById('fManReg').value.trim().toUpperCase();
+  var status = document.getElementById('fManSt').value;
+  if (!raw) { toast('No. Registrasi wajib diisi', 'error'); return; }
+
+  var t = S.tampings.find(function(x) { return x.reg === raw || x.nama.toUpperCase() === raw; });
+  if (!t) { toast('Tamping tidak ditemukan: ' + raw, 'error'); return; }
+
+  var td = tday();
+  if (!S.absensi[td]) S.absensi[td] = {};
+  var jm = tshort();
+  S.absensi[td][t.id] = { status: status, time: jm, scanBy: 'manual' };
+  sv('absensi');
+
+  addLog('<b>' + esc(t.nama) + '</b> — ' + status + ' (manual) jam ' + jm);
+  toast(esc(t.nama) + ' — ' + status + ' (manual)', 'success');
+  closeM('moManual');
+  document.getElementById('fManReg').value = '';
+  document.getElementById('fManSuggest').style.display = 'none';
+  updSS();
+  rRecent();
+}
+
+/* ============================================================
+   CHECKLIST / ABSENSI
+   ============================================================ */
+function rChk() {
+  var td = tday();
+  document.getElementById('checkDate').textContent = fdate(td);
+  var d = S.absensi[td] || {};
+  var q = document.getElementById('chkSearch').value.toLowerCase();
+  var f = S.chkFilter;
+
+  var list = S.tampings.filter(function(t) {
+    if (q && t.nama.toLowerCase().indexOf(q) === -1 && t.reg.toLowerCase().indexOf(q) === -1) return false;
+    var st = (d[t.id] && d[t.id].status) || 'alpha';
+    if (f !== 'all' && st !== f) return false;
+    return true;
+  });
+
+  var st = cStat(td);
+  document.getElementById('cH').textContent = st.h;
+  document.getElementById('cI').textContent = st.i;
+  document.getElementById('cS').textContent = st.s;
+  document.getElementById('cA').textContent = st.a;
+
+  var tot = S.tampings.length;
+  var done = st.h + st.i + st.s;
+  var pct = tot ? Math.round(done / tot * 100) : 0;
+  document.getElementById('cProg').style.width = pct + '%';
+  document.getElementById('cProgL').textContent = done + ' / ' + tot + ' sudah diabsen (' + pct + '%)';
+
+  var c = document.getElementById('chkList');
+  if (!list.length) {
+    c.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada data yang sesuai</div></div>';
+    return;
+  }
+  c.innerHTML = list.map(function(t) {
+    var r = d[t.id] || {};
+    var status = r.status || 'alpha';
+    var time = r.time || '—';
+    return '<div class="abs-item ' + status + '" data-id="' + t.id + '">' +
+      '<div style="flex:1;min-width:0">' +
+      '<div class="abs-name">' + esc(t.nama) + '</div>' +
+      '<div class="abs-reg">' + esc(t.reg) + ' · ' + esc(t.div || '—') + '</div></div>' +
+      '<div style="text-align:right;flex-shrink:0">' +
+      '<div class="badge badge-' + status + '">' + status + '</div>' +
+      '<div class="abs-time">' + esc(time) + '</div></div></div>';
+  }).join('');
+}
+
+/* Filter buttons */
+document.getElementById('chkList').addEventListener('click', function(e) {
+  var item = e.target.closest('[data-id]');
+  if (!item) return;
+  var id = item.getAttribute('data-id');
+  if (id) openOverride(id);
+});
+document.querySelectorAll('.chkf').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.chkf').forEach(function(b) { b.classList.remove('active'); });
+    this.classList.add('active');
+    S.chkFilter = this.getAttribute('data-f');
+    rChk();
+  });
+});
+document.getElementById('chkSearch').addEventListener('input', function() {
+  clearTimeout(this._t);
+  var self = this;
+  this._t = setTimeout(function() { rChk(); }, 150);
+});
+
+/**
+ * Open status override modal
+ */
+function openOverride(id) {
+  var t = S.tampings.find(function(x) { return x.id === id; });
+  if (!t) return;
+  S.ovId = id;
+  document.getElementById('ovName').textContent = t.nama + ' (' + t.reg + ')';
+  var td = tday();
+  var cur = (S.absensi[td] && S.absensi[td][id]) ? S.absensi[td][id].status : 'alpha';
+  document.getElementById('ovPills').innerHTML = ['hadir', 'izin', 'sakit', 'alpha'].map(function(s) {
+    return '<button class="status-pill ' + s + (s === cur ? ' active' : '') + '" data-ovst="' + s + '">' +
+      { hadir: '✅ Hadir', izin: '🟡 Izin', sakit: '🔵 Sakit', alpha: '❌ Alpha' }[s] + '</button>';
+  }).join('');
+  openM('moOverride');
+}
+
+document.getElementById('ovPills').addEventListener('click', function(e) {
+  var btn = e.target.closest('.status-pill');
+  if (!btn) return;
+  var status = btn.getAttribute('data-ovst');
+  if (!status) return;
+  var id = S.ovId;
+  var t = S.tampings.find(function(x) { return x.id === id; });
+  if (!t) return;
+  var td = tday();
+  if (!S.absensi[td]) S.absensi[td] = {};
+  var jm = tshort();
+  if (status === 'alpha') {
+    delete S.absensi[td][id];
+  } else {
+    S.absensi[td][id] = { status: status, time: jm, scanBy: 'manual' };
+  }
+  sv('absensi');
+  addLog('Status <b>' + esc(t.nama) + '</b> → ' + status + ' (override)');
+  toast(esc(t.nama) + ' → ' + status, 'success');
+  closeM('moOverride');
+  rChk();
+  updSS();
+});
+
+/* ============================================================
+   TAMPING CRUD
+   ============================================================ */
+/**
+ * Open tamping form modal
+ */
+function openTForm(id) {
+  S.editId = id || null;
+  document.getElementById('moTTitle').textContent = id ? '✏ Edit Tamping' : '+ Tambah Tamping';
+
+  /* Clear photo preview */
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPreview').src = '';
+  document.getElementById('photoFile').value = '';
+
+  if (id) {
+    var t = S.tampings.find(function(x) { return x.id === id; });
+    if (!t) return;
+    document.getElementById('fNama').value  = t.nama;
+    document.getElementById('fReg').value   = t.reg;
+    document.getElementById('fDiv').value   = t.div || '';
+    document.getElementById('fJK').value    = t.jk || 'L';
+    document.getElementById('fShift').value = t.shift || 'pagi';
+    document.getElementById('fKet').value   = t.ket || '';
+    /* Show photo if exists */
+    if (S.photos[id]) {
+      document.getElementById('photoPreview').src = S.photos[id];
+      document.getElementById('photoPreview').style.display = 'block';
+    }
+  } else {
+    document.getElementById('fNama').value  = '';
+    document.getElementById('fReg').value   = '';
+    document.getElementById('fDiv').value   = '';
+    document.getElementById('fJK').value    = 'L';
+    document.getElementById('fShift').value = 'pagi';
+    document.getElementById('fKet').value   = '';
+  }
+  openM('moTamping');
+}
+
+/**
+ * Handle photo file upload with compression
+ */
+function handlePhotoUpload(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('File harus berupa gambar', 'error'); return; }
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      /* Compress & crop to 200x240 */
+      var canvas = document.createElement('canvas');
+      canvas.width = 200; canvas.height = 240;
+      var ctx = canvas.getContext('2d');
+      /* Center crop */
+      var srcAR = img.width / img.height;
+      var dstAR = 200 / 240;
+      var sx, sy, sw, sh;
+      if (srcAR > dstAR) { sh = img.height; sw = sh * dstAR; sx = (img.width - sw) / 2; sy = 0; }
+      else { sw = img.width; sh = sw / dstAR; sx = 0; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 200, 240);
+      var b64 = canvas.toDataURL('image/jpeg', 0.75);
+      document.getElementById('photoPreview').src = b64;
+      document.getElementById('photoPreview').style.display = 'block';
+      /* Store temporarily, save on form submit */
+      S._pendingPhoto = b64;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/**
+ * Save tamping (create or update)
+ */
+function saveTamp() {
+  var nama  = document.getElementById('fNama').value.trim();
+  var reg   = document.getElementById('fReg').value.trim().toUpperCase();
+  var div   = document.getElementById('fDiv').value.trim();
+  var jk    = document.getElementById('fJK').value;
+  var shift = document.getElementById('fShift').value;
+  var ket   = document.getElementById('fKet').value.trim();
+
+  /* Validation */
+  if (!nama) { toast('Nama wajib diisi', 'error'); document.getElementById('fNama').focus(); return; }
+  if (!reg)  { toast('No. Registrasi wajib diisi', 'error'); document.getElementById('fReg').focus(); return; }
+  if (!/^[A-Z0-9\-]+$/.test(reg)) { toast('No. Reg hanya boleh huruf kapital, angka, dan tanda "-"', 'error'); return; }
+
+  /* Check duplicate reg */
+  var dup = S.tampings.find(function(t) { return t.reg === reg && t.id !== S.editId; });
+  if (dup) { toast('No. Reg sudah dipakai oleh ' + dup.nama, 'error'); return; }
+
+  if (S.editId) {
+    var idx = S.tampings.findIndex(function(x) { return x.id === S.editId; });
+    if (idx >= 0) {
+      S.tampings[idx] = Object.assign(S.tampings[idx], { nama: nama, reg: reg, div: div, jk: jk, shift: shift, ket: ket });
+      if (S._pendingPhoto) {
+        S.photos[S.editId] = S._pendingPhoto;
+        sv('photos');
+      }
+    }
+    addLog('Data <b>' + esc(nama) + '</b> diperbarui');
+    toast('Data diperbarui', 'success');
+  } else {
+    var newId = gid();
+    S.tampings.push({ id: newId, nama: nama, reg: reg, div: div, jk: jk, shift: shift, ket: ket, createdAt: tday() });
+    if (S._pendingPhoto) {
+      S.photos[newId] = S._pendingPhoto;
+      sv('photos');
+    }
+    addLog('Tamping baru: <b>' + esc(nama) + '</b> (' + reg + ')');
+    toast('Tamping berhasil ditambahkan', 'success');
+  }
+
+  S._pendingPhoto = null;
+  sv('tampings');
+  closeM('moTamping');
+  rTamp();
+}
+
+/**
+ * Delete tamping
+ */
+function delTamp(id) {
+  var t = S.tampings.find(function(x) { return x.id === id; });
+  if (!t) return;
+  showCf('Hapus <b>' + esc(t.nama) + '</b>?',
+    'Data absensi tidak dihapus, namun tamping tidak bisa diabsen lagi.',
+    function() {
+      S.tampings = S.tampings.filter(function(x) { return x.id !== id; });
+      delete S.photos[id];
+      sv('tampings'); sv('photos');
+      addLog('Tamping <b>' + esc(t.nama) + '</b> dihapus');
+      toast('Data dihapus', 'info');
+      rTamp();
+    }
+  );
+}
+
+/**
+ * Render tamping list
+ */
+function rTamp() {
+  var q = document.getElementById('tSearch').value.toLowerCase();
+  var list = S.tampings.filter(function(t) {
+    return !q || t.nama.toLowerCase().indexOf(q) !== -1 || t.reg.toLowerCase().indexOf(q) !== -1;
+  });
+
+  var c = document.getElementById('tList');
+  if (!list.length) {
+    c.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Belum ada data tamping.<br/>Tap "+ Tambah" untuk menambahkan.</div></div>';
+    return;
+  }
+  c.innerHTML = list.map(function(t) {
+    var photo = S.photos[t.id];
+    var avatarContent = photo
+      ? '<img src="' + photo + '" alt="' + esc(t.nama) + '"/>'
+      : esc(t.nama.charAt(0).toUpperCase());
+    return '<div class="tamp-item">' +
+      '<div class="tamp-avatar">' + avatarContent + '</div>' +
+      '<div class="tamp-info">' +
+      '<div class="tamp-name">' + esc(t.nama) + '</div>' +
+      '<div class="tamp-meta">' + esc(t.reg) + ' · ' + esc(t.div || '—') + ' · ' + (t.jk === 'L' ? 'L' : 'P') + ' · ' + esc(t.shift || 'pagi') + '</div>' +
+      '</div>' +
+      '<div class="tamp-actions">' +
+      '<button class="btn btn-ghost btn-icon" data-preview="' + t.id + '" title="ID Card">🪪</button>' +
+      '<button class="btn btn-ghost btn-icon" data-edit="' + t.id + '" title="Edit">✏️</button>' +
+      '<button class="btn btn-ghost btn-icon" data-del="' + t.id + '" title="Hapus">🗑</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* Tamping list button delegation */
+document.getElementById('tList').addEventListener('click', function(e) {
+  var prev = e.target.closest('[data-preview]');
+  if (prev) { prevID(prev.getAttribute('data-preview')); return; }
+  var edit = e.target.closest('[data-edit]');
+  if (edit) { openTForm(edit.getAttribute('data-edit')); return; }
+  var del = e.target.closest('[data-del]');
+  if (del) { delTamp(del.getAttribute('data-del')); return; }
+});
+
+/* ============================================================
+   ID CARD GENERATION
+   ============================================================ */
+/**
+ * Build ID card HTML
+ */
+function buildIC(t, qid, bid) {
+  var ins = sanitize(S.settings.instansi || 'Instansi');
+  var photo = S.photos[t.id];
+  var photoHTML = photo
+    ? '<img src="' + photo + '" alt="' + esc(t.nama) + '"/>'
+    : esc(t.nama.charAt(0).toUpperCase());
+
+  return '<div class="id-card">' +
+    '<div class="idc-header">' +
+    '<div><div class="idc-brand">SIAP</div>' +
+    '<div class="idc-inst">' + ins + '<br/><span style="font-size:8px;opacity:.7">Kartu Identitas Tamping</span></div></div>' +
+    '<div class="idc-reg">' + esc(t.reg) + '</div></div>' +
+    '<div class="idc-body">' +
+    '<div class="idc-photo">' + photoHTML + '</div>' +
+    '<div class="idc-data">' +
+    '<div class="idc-name">' + esc(t.nama) + '</div>' +
+    '<div class="idc-number">' + esc(t.reg) + '</div>' +
+    '<div class="idc-info">' + esc(t.div || '—') + ' · ' + (t.jk === 'L' ? 'Laki-laki' : 'Perempuan') + '</div>' +
+    '<div class="idc-codes">' +
+    '<div class="idc-qr" id="' + qid + '"></div>' +
+    '<div class="idc-bc"><svg id="' + bid + '"></svg></div>' +
+    '</div></div></div>' +
+    '<div class="idc-footer">' +
+    '<div class="idc-valid">Berlaku s/d: 31 Des ' + new Date().getFullYear() + '</div>' +
+    '<div class="idc-ver">SIAP v3.0</div>' +
+    '</div></div>';
+}
+
+/**
+ * Generate QR code into element
+ */
+function genQR(elId, text) {
+  var el = document.getElementById(elId);
+  if (!el) return;
+  QRCode.toDataURL(text, { width: 58, margin: 1, color: { dark: '#0ea5e9', light: '#ffffff' } })
+  .then(function(url) {
+    el.innerHTML = '<img src="' + url + '" width="52" height="52" style="border-radius:3px;display:block"/>';
+  })
+  .catch(function() { el.textContent = text; });
+}
+
+/**
+ * Generate CODE128 barcode into SVG element
+ */
+function genBC(svgId, text) {
+  var el = document.getElementById(svgId);
+  if (!el) return;
+  try {
+    JsBarcode(el, text, {
+      format: 'CODE128',
+      width: 1.4, height: 30,
+      displayValue: true, fontSize: 7,
+      margin: 2, background: '#ffffff', lineColor: '#000000',
+      font: 'monospace'
+    });
+  } catch(e) { el.textContent = text; }
+}
+
+/**
+ * Preview ID card in modal
+ */
+function prevID(id) {
+  var t = S.tampings.find(function(x) { return x.id === id; });
+  if (!t) return;
+  S.prevId = id;
+  document.getElementById('idPreview').innerHTML = buildIC(t, 'pqr', 'pbc');
+  openM('moID');
+  /* Generate codes after DOM update */
+  requestAnimationFrame(function() {
+    genQR('pqr', t.reg);
+    genBC('pbc', t.reg);
+  });
+}
+
+/**
+ * Print single ID card
+ */
+function printID() {
+  if (!S.prevId) return;
+  var t = S.tampings.find(function(x) { return x.id === S.prevId; });
+  if (!t) return;
+  var a = document.getElementById('printArea');
+  a.style.display = 'flex';
+  a.innerHTML = '';
+  var w = document.createElement('div');
+  w.innerHTML = buildIC(t, 'prq_' + t.id, 'prb_' + t.id);
+  a.appendChild(w.firstElementChild);
+  setTimeout(function() {
+    genQR('prq_' + t.id, t.reg);
+    genBC('prb_' + t.id, t.reg);
+    setTimeout(function() {
+      window.print();
+      setTimeout(function() { a.style.display = 'none'; }, 500);
+    }, 500);
+  }, 100);
+}
+
+/**
+ * Download ID card as PNG
+ */
+function downloadIDPNG() {
+  if (!S.prevId) return;
+  var t = S.tampings.find(function(x) { return x.id === S.prevId; });
+  if (!t) { toast('Tamping tidak ditemukan', 'error'); return; }
+  toast('Menyiapkan download...', 'info');
+
+  /* Create offscreen render */
+  var tmp = document.createElement('div');
+  tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:340px;background:#070f1e';
+  tmp.innerHTML = buildIC(t, 'dl_qr_' + t.id, 'dl_bc_' + t.id);
+  document.body.appendChild(tmp);
+
+  setTimeout(function() {
+    genQR('dl_qr_' + t.id, t.reg);
+    genBC('dl_bc_' + t.id, t.reg);
+    setTimeout(function() {
+      /* Use html2canvas if available, else fallback */
+      if (window.html2canvas) {
+        html2canvas(tmp.firstElementChild).then(function(canvas) {
+          var a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = 'ID_' + t.reg + '_' + t.nama.replace(/\s+/g,'_') + '.png';
+          a.click();
+          document.body.removeChild(tmp);
+          toast('ID Card diunduh', 'success');
+        });
+      } else {
+        document.body.removeChild(tmp);
+        toast('Download PNG membutuhkan browser modern', 'warning');
+        printID();
+      }
+    }, 400);
+  }, 100);
+}
+
+/**
+ * Print all ID cards
+ */
+function printAll() {
+  if (!S.tampings.length) { toast('Belum ada data tamping', 'warning'); return; }
+  toast('Menyiapkan cetak semua...', 'info');
+  var a = document.getElementById('printArea');
+  a.innerHTML = '';
+  a.style.display = 'flex';
+  S.tampings.forEach(function(t) {
+    var w = document.createElement('div');
+    w.innerHTML = buildIC(t, 'aq_' + t.id, 'ab_' + t.id);
+    a.appendChild(w.firstElementChild);
+  });
+  setTimeout(function() {
+    S.tampings.forEach(function(t) {
+      genQR('aq_' + t.id, t.reg);
+      genBC('ab_' + t.id, t.reg);
+    });
+    setTimeout(function() {
+      window.print();
+      setTimeout(function() { a.style.display = 'none'; }, 500);
+    }, 800);
+  }, 200);
+}
+
+/* ============================================================
+   REKAP
+   ============================================================ */
+function rRekap() {
+  var dates = Object.keys(S.absensi).sort().reverse().slice(0, 14);
+  if (dates.indexOf(tday()) === -1) dates.unshift(tday());
+
+  document.getElementById('rekTabs').innerHTML = dates.map(function(d) {
+    return '<button class="date-tab' + (d === S.rekDate ? ' active' : '') + '" data-rekdate="' + d + '">' + fdate(d) + '</button>';
+  }).join('');
+
+  var d = S.absensi[S.rekDate] || {};
+  var st = cStat(S.rekDate);
+  document.getElementById('rH').textContent = st.h;
+  document.getElementById('rI').textContent = st.i;
+  document.getElementById('rS').textContent = st.s;
+  document.getElementById('rA').textContent = st.a;
+
+  var wrap = document.getElementById('rekTbl');
+  if (!S.tampings.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada data tamping</div></div>';
+    return;
+  }
+  var rows = S.tampings.map(function(t, idx) {
+    var r = d[t.id] || {};
+    var status = r.status || 'alpha';
+    return '<tr><td>' + (idx + 1) + '</td>' +
+      '<td>' + esc(t.nama) + '</td>' +
+      '<td style="font-family:\'JetBrains Mono\',monospace;font-size:10px">' + esc(t.reg) + '</td>' +
+      '<td>' + esc(t.div || '—') + '</td>' +
+      '<td><span class="badge badge-' + status + '">' + status + '</span></td>' +
+      '<td style="font-family:\'JetBrains Mono\',monospace;font-size:10px">' + esc(r.time || '—') + '</td></tr>';
+  });
+  wrap.innerHTML = '<table class="data-table"><thead><tr>' +
+    '<th>#</th><th>Nama</th><th>Reg</th><th>Divisi</th><th>Status</th><th>Jam</th>' +
+    '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+
+  rLog();
+}
+
+/* Rekap date tab click */
+document.getElementById('rekTabs').addEventListener('click', function(e) {
+  var btn = e.target.closest('.date-tab');
+  if (!btn) return;
+  S.rekDate = btn.getAttribute('data-rekdate');
+  rRekap();
+});
+
+/* ============================================================
+   GOOGLE SHEETS via JSONP
+   ============================================================ */
+var _gasTimer = null;
+
+/**
+ * Update GAS status box
+ */
+function gasStatus() {
+  var url = S.settings.gasUrl;
+  var box = document.getElementById('gasBox');
+  if (!box) return;
+  if (!url) {
+    box.className = 'gas-box idle';
+    box.innerHTML = 'URL Google Apps Script belum dikonfigurasi — <a href="#" onclick="nav(\'settings\');return false" style="color:var(--cyan)">Isi di Pengaturan →</a>';
+    return;
+  }
+  if (url.indexOf('script.google.com/macros/s/') === -1) {
+    box.className = 'gas-box err';
+    box.textContent = '❌ URL tidak valid! Harus dari script.google.com/macros/s/...';
+  } else {
+    box.className = 'gas-box idle';
+    box.textContent = '✅ URL GAS terkonfigurasi. Tap "Test Koneksi" untuk verifikasi.';
+  }
+}
+
+/**
+ * JSONP request to Google Apps Script
+ */
+function gasJSONP(url, params, onResult, timeoutMs) {
+  timeoutMs = timeoutMs || 15000;
+  var cbName = 'siap_cb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+  var allParams = '';
+  for (var k in params) {
+    if (allParams) allParams += '&';
+    allParams += encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+  }
+  allParams += '&cb=' + cbName;
+  var fullUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + allParams;
+  var scriptTag = document.createElement('script');
+  scriptTag.src = fullUrl;
+  scriptTag.onerror = function() {
+    clearTimeout(_gasTimer);
+    if (scriptTag.parentNode) document.head.removeChild(scriptTag);
+    try { delete window[cbName]; } catch(e) {}
+    onResult({ status: 'error', msg: 'Network error / URL salah / CORS' });
+  };
+  window[cbName] = function(data) {
+    clearTimeout(_gasTimer);
+    if (scriptTag.parentNode) document.head.removeChild(scriptTag);
+    try { delete window[cbName]; } catch(e) {}
+    onResult(data);
+  };
+  _gasTimer = setTimeout(function() {
+    if (scriptTag.parentNode) document.head.removeChild(scriptTag);
+    try { delete window[cbName]; } catch(e) {}
+    onResult({ status: 'error', msg: 'Timeout — server tidak merespons dalam ' + (timeoutMs / 1000) + ' detik' });
+  }, timeoutMs);
+  document.head.appendChild(scriptTag);
+}
+
+function testGAS() {
+  var url = S.settings.gasUrl;
+  if (!url) { toast('URL GAS belum diisi di Pengaturan', 'warning'); return; }
+  if (url.indexOf('script.google.com/macros/s/') === -1) { toast('Format URL tidak valid', 'error'); return; }
+  var box = document.getElementById('gasBox');
+  box.className = 'gas-box loading pulsing';
+  box.textContent = '🔌 Menguji koneksi ke Google Apps Script...';
+  document.getElementById('btnTest').disabled = true;
+  document.getElementById('btnKirim').disabled = true;
+  gasJSONP(url, { action: 'test' }, function(data) {
+    document.getElementById('btnTest').disabled = false;
+    document.getElementById('btnKirim').disabled = false;
+    if (data && data.status === 'ok') {
+      box.className = 'gas-box ok';
+      box.textContent = '✅ ' + data.msg;
+      addLog('Test GAS: berhasil ✅');
+      toast('Koneksi GAS berhasil!', 'success');
+    } else {
+      box.className = 'gas-box err';
+      box.textContent = '❌ Gagal: ' + (data && data.msg ? data.msg : 'tidak ada respon');
+      addLog('Test GAS gagal: ' + (data && data.msg ? data.msg : '—'));
+      toast('Test koneksi gagal', 'error');
+    }
+  }, 15000);
+}
+
+function kirimSheets() {
+  var url = S.settings.gasUrl;
+  if (!url) { toast('URL GAS belum diisi di Pengaturan', 'warning'); return; }
+  if (url.indexOf('script.google.com/macros/s/') === -1) { toast('Format URL GAS tidak valid', 'error'); return; }
+  var d = S.absensi[S.rekDate] || {};
+  var rows = S.tampings.map(function(t) {
+    var r = d[t.id] || {};
+    return { nama: t.nama, reg: t.reg, divisi: t.div || '', jk: t.jk || '', status: r.status || 'alpha', jam: r.time || '-' };
+  });
+  if (!rows.length) { toast('Tidak ada data tamping', 'warning'); return; }
+  var box = document.getElementById('gasBox');
+  box.className = 'gas-box loading pulsing';
+  box.textContent = '📤 Mengirim ' + rows.length + ' baris ke Google Sheets...';
+  document.getElementById('btnKirim').disabled = true;
+  document.getElementById('btnTest').disabled = true;
+  addLog('Mengirim rekap <b>' + S.rekDate + '</b> (' + rows.length + ' baris)...');
+  var dataB64 = toB64(JSON.stringify(rows));
+  gasJSONP(url, {
+    action: 'rekap', tanggal: S.rekDate,
+    data_b64: dataB64, jumlah: rows.length, waktu: tnow()
+  }, function(data) {
+    document.getElementById('btnKirim').disabled = false;
+    document.getElementById('btnTest').disabled = false;
+    if (data && data.status === 'ok') {
+      box.className = 'gas-box ok';
+      box.textContent = '✅ ' + data.msg + ' (sheet: "' + data.sheet + '")';
+      addLog('Rekap <b>' + S.rekDate + '</b> → Sheets ✅ (' + rows.length + ' baris)');
+      toast('Rekap berhasil dikirim ke Sheets!', 'success', 4000);
+    } else {
+      box.className = 'gas-box err';
+      box.textContent = '❌ Gagal: ' + (data && data.msg ? data.msg : 'tidak ada respon');
+      addLog('Kirim gagal: ' + (data && data.msg ? data.msg : '—'));
+      toast('Gagal mengirim ke Sheets', 'error', 4000);
+    }
+  }, 20000);
+}
+
+/* ============================================================
+   EXPORT / IMPORT CSV
+   ============================================================ */
+function dlCSV(rows, fn) {
+  var csv = rows.map(function(r) {
+    return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\n');
+  var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  var u = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = u; a.download = fn; a.click();
+  setTimeout(function() { URL.revokeObjectURL(u); }, 1500);
+}
+
+function expCSV() {
+  var d = S.absensi[S.rekDate] || {};
+  var rows = [['No', 'Nama', 'No Registrasi', 'Divisi', 'JK', 'Shift', 'Status', 'Jam']];
+  S.tampings.forEach(function(t, i) {
+    var r = d[t.id];
+    rows.push([i + 1, t.nama, t.reg, t.div || '', t.jk, t.shift || '', r ? r.status : 'alpha', r ? r.time : '—']);
+  });
+  dlCSV(rows, 'Rekap_' + S.rekDate + '.csv');
+  toast('CSV berhasil diunduh', 'success');
+  addLog('Rekap <b>' + S.rekDate + '</b> diekspor CSV');
+}
+
+function expTCsv() {
+  var rows = [['No', 'Nama', 'No Registrasi', 'Divisi', 'JK', 'Shift', 'Keterangan']];
+  S.tampings.forEach(function(t, i) {
+    rows.push([i + 1, t.nama, t.reg, t.div || '', t.jk, t.shift || '', t.ket || '']);
+  });
+  dlCSV(rows, 'DataTamping_' + tday() + '.csv');
+  toast('Data tamping diekspor', 'success');
+}
+
+function impCSV(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var lines = e.target.result.split('\n').slice(1);
+      var added = 0, skipped = 0;
+      lines.forEach(function(line) {
+        if (!line.trim()) return;
+        /* Parse CSV properly */
+        var cols = [];
+        var cur = ''; var inQ = false;
+        for (var ci = 0; ci < line.length; ci++) {
+          var ch = line[ci];
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        cols.push(cur.trim());
+        var nama = cols[1], reg = (cols[2] || '').toUpperCase();
+        var div = cols[3] || '', jk = cols[4] || 'L', shift = cols[5] || 'pagi', ket = cols[6] || '';
+        if (!nama || !reg) return;
+        if (S.tampings.find(function(t) { return t.reg === reg; })) { skipped++; return; }
+        S.tampings.push({ id: gid(), nama: nama, reg: reg, div: div, jk: jk, shift: shift, ket: ket, createdAt: tday() });
+        added++;
+      });
+      sv('tampings');
+      toast('Import: ' + added + ' ditambah, ' + skipped + ' duplikat dilewati', 'success', 4000);
+      addLog('Import CSV: +' + added + ' tamping');
+      rTamp();
+    } catch(err) {
+      toast('Import gagal: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+  input.value = '';
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function ldSet() {
+  var s = S.settings;
+  document.getElementById('sJamM').value    = s.jamMulai || '08:00';
+  document.getElementById('sJamS').value    = s.jamSelesai || '16:00';
+  document.getElementById('sInstansi').value = s.instansi || '';
+  document.getElementById('sGasUrl').value   = s.gasUrl || '';
+  document.getElementById('sPin').value      = s.pin || '';
+}
+
+function svSet() {
+  S.settings.jamMulai   = document.getElementById('sJamM').value;
+  S.settings.jamSelesai = document.getElementById('sJamS').value;
+  S.settings.instansi   = document.getElementById('sInstansi').value;
+  S.settings.gasUrl     = document.getElementById('sGasUrl').value;
+  S.settings.pin        = document.getElementById('sPin').value;
+  sv('settings');
+  tickClock();
+  if (S.page === 'rekap') gasStatus();
+}
+
+/* Hapus absensi hari ini */
+function hapusClearScan() {
+  showCf('Hapus data absensi hari ini?', 'Seluruh data absensi hari ini dihapus.', function() {
+    delete S.absensi[tday()];
+    sv('absensi');
+    updSS(); rRecent();
+    toast('Data hari ini dihapus', 'info');
+    addLog('Data absensi hari ini dihapus');
+  });
+}
+
+/* Hapus semua absensi */
+function hapusAll() {
+  showCf('Hapus Semua Data Absensi?', 'Seluruh riwayat absensi dihapus permanen. Data master tamping tidak terpengaruh.', function() {
+    S.absensi = {}; S.logs = [];
+    sv('absensi'); sv('logs');
+    toast('Semua absensi dihapus', 'info');
+    updSS();
+    if (S.page === 'rekap') rRekap();
+  });
+}
+
+/* Reset semua data */
+function resetAll() {
+  showCf('⚠ Reset SEMUA Data?', 'Data tamping, absensi, dan log akan dihapus permanen. Ini tidak bisa dibatalkan!', function() {
+    S.tampings = []; S.absensi = {}; S.logs = {}; S.photos = {};
+    sv('tampings'); sv('absensi'); sv('logs'); sv('photos');
+    toast('Semua data direset', 'info');
+    rTamp(); updSS();
+    if (S.page === 'rekap') rRekap();
+  });
+}
+
+/* Copy GAS code */
+function copyGAS() {
+  var el = document.getElementById('gasCodeBox');
+  var text = el.textContent || el.innerText;
+  navigator.clipboard.writeText(text)
+  .then(function() { toast('Kode GAS berhasil disalin!', 'success'); })
+  .catch(function() { toast('Salin manual dari kotak kode', 'info'); });
+}
+
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
+
+/* Scan page */
+document.getElementById('btnStart').addEventListener('click', startScan);
+document.getElementById('btnStop').addEventListener('click', stopScan);
+document.getElementById('btnManual').addEventListener('click', function() { openM('moManual'); });
+document.getElementById('btnCam').addEventListener('click', switchCam);
+document.getElementById('btnTorch').addEventListener('click', toggleTorch);
+document.getElementById('btnClearScan').addEventListener('click', hapusClearScan);
+
+/* Manual modal */
+document.getElementById('btnCancelM').addEventListener('click', function() { closeM('moManual'); });
+document.getElementById('btnSubmitM').addEventListener('click', submitManual);
+
+/* Enter key in manual input */
+document.getElementById('fManReg').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitManual();
+});
+
+/* Tamping page */
+document.getElementById('btnAddT').addEventListener('click', function() { openTForm(null); });
+document.getElementById('btnExpT').addEventListener('click', expTCsv);
+document.getElementById('tSearch').addEventListener('input', function() {
+  clearTimeout(this._t);
+  var self = this;
+  this._t = setTimeout(function() { rTamp(); }, 150);
+});
+
+/* Modal buttons */
+document.getElementById('btnCancelT').addEventListener('click', function() { closeM('moTamping'); });
+document.getElementById('btnSaveT').addEventListener('click', saveTamp);
+document.getElementById('btnCloseID').addEventListener('click', function() { closeM('moID'); });
+document.getElementById('btnPrintID').addEventListener('click', printID);
+document.getElementById('btnDownloadID').addEventListener('click', downloadIDPNG);
+document.getElementById('btnCancelOv').addEventListener('click', function() { closeM('moOverride'); });
+document.getElementById('btnCancelCf').addEventListener('click', function() { closeM('moConfirm'); });
+
+/* Rekap */
+document.getElementById('btnExpR').addEventListener('click', expCSV);
+document.getElementById('btnKirim').addEventListener('click', kirimSheets);
+document.getElementById('btnTest').addEventListener('click', testGAS);
+document.getElementById('btnPanduanRekap').addEventListener('click', function() { nav('panduan'); });
+
+/* Settings */
+document.getElementById('sJamM').addEventListener('change', svSet);
+document.getElementById('sJamS').addEventListener('change', svSet);
+document.getElementById('sInstansi').addEventListener('input', svSet);
+document.getElementById('sGasUrl').addEventListener('input', svSet);
+document.getElementById('sPin').addEventListener('input', svSet);
+document.getElementById('linkPanduan').addEventListener('click', function(e) { e.preventDefault(); nav('panduan'); });
+document.getElementById('btnPrintAll').addEventListener('click', printAll);
+document.getElementById('btnExpT2').addEventListener('click', expTCsv);
+document.getElementById('btnImpT').addEventListener('click', function() { document.getElementById('impFile').click(); });
+document.getElementById('impFile').addEventListener('change', function() { impCSV(this); });
+document.getElementById('btnHapusAll').addEventListener('click', hapusAll);
+document.getElementById('btnResetAll').addEventListener('click', resetAll);
+
+/* Panduan */
+document.getElementById('btnCopyGAS').addEventListener('click', copyGAS);
+
+/* ============================================================
+   INIT — Load initial data and render
+   ============================================================ */
+function init() {
+  ldSet();
+  updSS();
+  rRecent();
+
+  /* Load demo data if first time */
+  if (!S.tampings.length) {
+    S.tampings = [
+      { id: gid(), nama: 'Ahmad Fauzi',     reg: 'TMP-001', div: 'Dapur',        jk: 'L', shift: 'pagi',  ket: '', createdAt: tday() },
+      { id: gid(), nama: 'Budi Santoso',    reg: 'TMP-002', div: 'Kebersihan',   jk: 'L', shift: 'pagi',  ket: '', createdAt: tday() },
+      { id: gid(), nama: 'Siti Rahayu',     reg: 'TMP-003', div: 'Administrasi', jk: 'P', shift: 'siang', ket: '', createdAt: tday() },
+      { id: gid(), nama: 'Dedi Kurniawan',  reg: 'TMP-004', div: 'Pertanian',    jk: 'L', shift: 'pagi',  ket: '', createdAt: tday() },
+      { id: gid(), nama: 'Rina Marlina',    reg: 'TMP-005', div: 'Kerajinan',    jk: 'P', shift: 'siang', ket: '', createdAt: tday() },
+      { id: gid(), nama: 'Hendra Gunawan',  reg: 'TMP-006', div: 'Dapur',        jk: 'L', shift: 'pagi',  ket: '', createdAt: tday() },
+    ];
+    sv('tampings');
+    toast('SIAP v3.0 — Data demo dimuat', 'info', 4000);
+  }
+
+  /* Global error handler */
+  window.onerror = function(msg, src, line) {
+    console.error('[SIAP Error]', msg, src, line);
+    return true; /* Prevent default handling */
+  };
+
+  console.log('%cSIAP v3.0', 'color:#38bdf8;font-family:Orbitron,sans-serif;font-size:24px;font-weight:900');
+  console.log('%cSistem Absensi Tamping Premium', 'color:#94b8d1;font-size:12px');
+}
+
+init();
+</script>
+</body>
+</html>
